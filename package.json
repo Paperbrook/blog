@@ -1,0 +1,16 @@
+{
+  "name": "paperbrook-blog",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.15" },
+  "scripts": {
+    "serve": "eleventy --serve --port=8080",
+    "build": "eleventy",
+    "build:final": "node herramientas/generar-final.js",
+    "comprobar": "node herramientas/comprobar.js"
+  },
+  "devDependencies": {
+    "@11ty/eleventy": "3.2.0",
+    "@11ty/eleventy-plugin-rss": "4.0.1"
+  }
+}

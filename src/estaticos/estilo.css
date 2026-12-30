@@ -1,0 +1,240 @@
+/* Retícula de 8 columnas de 123 con medianil de 24 (mancha de 1152) y línea base de 24.
+   Un campo mide 5 líneas (120); cuatro campos con sus medianiles, 23 líneas (552). */
+@font-face {
+  font-family: Literata;
+  src: url("literata.woff2") format("woff2");
+  font-weight: 400 600;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light dark;
+  --linea: 1.5rem;
+  --margen: max(1.5rem, (100vw - 72rem) / 2);
+  --columnas: 8;
+  --noche: #06201d;
+  --tinta: #0e221e;
+  --verde: #0d3f3a;
+  --faro: #f7bd45;
+  --menta: #dcebe4;
+  --niebla: #b9d3da;
+  --papel: #fff;
+  --texto: #0e221e;
+  --texto-2: #435a53;
+  --acento: #0b5f55;
+  --borde: #c3d6ce;
+  --cierre: #dcebe4;
+  --letra: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --titulo: Literata, "Sitka Display", Georgia, serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --papel: #0e2925;
+    --texto: #e9f3ef;
+    --texto-2: #a3b9b2;
+    --acento: #74d9c4;
+    --borde: #2c4b45;
+    --cierre: #0d3f3a;
+  }
+}
+
+/* Cada tipo de pieza tiene su color de lomo. */
+.diario { --lomo: var(--faro); }
+.coleccion { --lomo: var(--menta); }
+.destacado { --lomo: var(--niebla); }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { text-size-adjust: 100%; }
+body { background: var(--noche); color: var(--texto); font: 400 1.0625rem/var(--linea) var(--letra); overflow-x: clip; }
+main { background: var(--papel); }
+img { display: block; max-width: 100%; height: auto; }
+a { color: var(--acento); text-underline-offset: 0.2em; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--acento); outline-offset: 3px; }
+h1, h2, h3, .titulo { font-family: var(--titulo); font-weight: 600; letter-spacing: -0.025em; text-wrap: balance; }
+
+.rejilla {
+  display: grid;
+  grid-template-columns: repeat(var(--columnas), minmax(0, 1fr));
+  column-gap: var(--linea);
+  padding-inline: var(--margen);
+}
+
+/* Barra */
+.barra { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: var(--linea); min-height: 3rem; padding-inline: var(--margen); }
+.barra a { padding-block: 0.75rem; color: #fff; text-decoration: none; }
+.barra a:hover { color: var(--faro); }
+.barra .marca { display: flex; align-items: center; gap: 0.75rem; font-weight: 600; }
+.marca img { width: 1.5rem; height: 1.5rem; }
+.barra, .franja, .pie { --acento: var(--faro); }
+
+/* Franja: los lomos descansan sobre su borde inferior, como en una estantería. */
+.franja { background: var(--noche); color: #fff; }
+.presentacion { align-items: end; padding-block: 3rem; }
+.presentacion h1 { grid-column: 1 / 5; font-size: clamp(2.5rem, 5vw, 4rem); line-height: 1.125; letter-spacing: -0.04em; }
+.presentacion > div { grid-column: 5 / -1; }
+.descripcion { max-width: 32em; color: #d5e6df; font-size: 1.1875rem; line-height: 1.75rem; text-wrap: pretty; }
+
+.lomo {
+  display: flex;
+  flex-direction: column;
+  height: 34.5rem;
+  padding: 1.5rem;
+  background: var(--lomo);
+  color: var(--tinta);
+  text-decoration: none;
+  overflow-wrap: break-word;
+  transition: translate 160ms ease-out, box-shadow 160ms ease-out;
+}
+/* Al señalarlo, el lomo sale un poco del estante. */
+.lomo:hover, .lomo:focus-visible { translate: 0 -0.75rem; box-shadow: 0 0.75rem 0 var(--lomo); }
+.lomo .titulo { font-size: 1.75rem; line-height: 2.25rem; }
+.lomo:last-child { justify-content: space-between; gap: var(--linea); }
+.lomo:last-child .titulo { font-size: clamp(2.5rem, 4.9vw, 4.25rem); line-height: 1.06; letter-spacing: -0.04em; }
+.lomo .resumen { max-width: 26em; font-size: 1.1875rem; line-height: 1.75rem; }
+
+/* Anchos: 1, 1, 2 y 4 columnas. El más reciente es el más ancho, como en el icono. */
+.lomo:nth-last-child(2) { grid-column: span 2; }
+.lomo:last-child { grid-column: span 4; }
+[data-lomos="3"] .lomo:last-child { grid-column: span 5; }
+[data-lomos="2"] .lomo:last-child { grid-column: span 6; }
+[data-lomos="1"] .lomo:last-child { grid-column: span 6; }
+.estante i { background: var(--lomo); }
+.estante i:first-child { margin-left: 45%; }
+
+/* Lomos estrechos: el título se lee de abajo arriba, como en los libros españoles. */
+.lomo:nth-last-child(n + 3) .titulo { writing-mode: vertical-rl; text-orientation: sideways; rotate: 180deg; height: 100%; font-size: 1.625rem; line-height: 2rem; }
+
+/* Índice */
+.indice { padding-block: 4.5rem; }
+.indice > h2, .indice > p { padding-inline: var(--margen); }
+.indice > h2 { margin-bottom: 1.5rem; font-size: 2rem; line-height: 3rem; }
+.indice ol { list-style: none; }
+.indice li { padding-block: 1.5rem; }
+.indice .datos { grid-column: 1 / 3; }
+.indice li > div { grid-column: 3 / 8; padding-left: var(--linea); }
+.indice h3 { font-size: 1.75rem; line-height: 2.25rem; }
+.indice h3 a { color: inherit; text-decoration-color: var(--borde); text-decoration-thickness: 2px; }
+.indice h3 a:hover { text-decoration-color: currentcolor; }
+.indice h3 + p { margin-top: 0.75rem; color: var(--texto-2); }
+
+.datos { color: var(--texto-2); }
+.tipo { display: block; padding-left: 1rem; box-shadow: inset 0.375rem 0 var(--marca, var(--lomo)); color: var(--texto); font-weight: 600; }
+.datos time { display: block; }
+.datos p + p { margin-top: 0.75rem; }
+/* En papel blanco, la menta y la niebla necesitan más cuerpo. */
+@media (prefers-color-scheme: light) {
+  .coleccion { --marca: #7fb8a4; }
+  .destacado { --marca: #7fa9b5; }
+}
+
+/* Pieza: el lomo se abre y el título ocupa la cubierta. */
+.cubierta { padding-top: 3rem; }
+.lomos { grid-column: 1 / 3; display: flex; justify-content: flex-end; gap: min(1.5rem, 12%); }
+.lomos i { flex: 0 1 3.75rem; background: var(--lomo); }
+.lomos i:first-child:nth-last-child(2) { flex-basis: 2.25rem; }
+/* En una colección hay un lomo por fuente: el hueco va dentro de cada uno y encogen todos a la vez. */
+.coleccion .lomos { gap: 0; }
+.coleccion .lomos i { flex-basis: 5.25rem; background: linear-gradient(90deg, transparent 28.6%, var(--lomo) 28.6%); }
+.cubierta h1 {
+  grid-column: 3 / -1;
+  display: flex;
+  align-items: end;
+  min-height: 16.5rem;
+  padding: 1.5rem 3rem 1.5rem 1.5rem;
+  background: var(--lomo);
+  color: var(--tinta);
+  font-size: clamp(2.5rem, 5.4vw, 4.5rem);
+  line-height: 1.0667;
+  letter-spacing: -0.04em;
+  overflow-wrap: break-word;
+}
+article > .rejilla { padding-block: 3rem 6rem; }
+article .datos { grid-column: 1 / 3; }
+.texto { grid-column: 3 / 8; max-width: 41.5rem; padding-left: var(--linea); font: 400 1.25rem/2rem var(--titulo); overflow-wrap: break-word; }
+.texto > * + * { margin-top: var(--linea); }
+.texto h2 { margin-top: 3rem; font-size: 2rem; line-height: 2.25rem; }
+.texto h3 { margin-top: 2.25rem; font-size: 1.5rem; line-height: 2rem; }
+.texto h2 + *, .texto h3 + * { margin-top: 0.75rem; }
+.texto ul, .texto ol { padding-left: 1.5rem; }
+.texto li + li { margin-top: 0.5rem; }
+blockquote { padding-left: 1.5rem; box-shadow: inset 0.375rem 0 var(--marca, var(--lomo)); font-size: 1.5rem; line-height: 2.25rem; }
+.aviso { padding: 0.75rem 1rem; border: 1px dashed var(--texto-2); font: 400 1rem/1.5rem var(--letra); }
+pre { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font: 400 1.0625rem/1.5rem var(--letra); }
+th, td { padding: 0.75rem 1.5rem 0.75rem 0; border-bottom: 1px solid var(--borde); text-align: left; vertical-align: top; }
+th:first-child { width: 42%; }
+tbody th { font-weight: 600; }
+small { color: var(--texto-2); font: 400 1rem/1.5rem var(--letra); }
+.texto a[download] { display: inline-block; padding: 0.75rem 1.5rem; background: var(--acento); color: var(--papel); font: 600 1.0625rem/1.5rem var(--letra); text-decoration: none; }
+.texto a[download]:hover { text-decoration: underline; }
+
+/* Suscripción al feed */
+.seguir { overflow-wrap: anywhere; }
+.botones { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 0.75rem; }
+.boton { display: inline-flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1.5rem; border: 1px solid transparent; text-decoration: none; }
+.boton-seguir { padding-left: 1rem; background: var(--faro); color: var(--verde); font-weight: 600; }
+.boton-seguir img { flex: none; }
+.boton-borde { border-color: currentcolor; color: inherit; }
+.boton:hover { text-decoration: underline; }
+.presentacion .seguir { margin-top: 1.5rem; color: #d5e6df; }
+article .seguir { grid-column: 3 / 8; margin: 3rem 0 0 var(--linea); }
+/* Paperbrook es para Windows: en un móvil o una tableta no se ofrece seguir con él. */
+@media (hover: none) and (pointer: coarse) {
+  .boton-seguir { display: none; }
+}
+
+/* Cierre con el enlace a la Store */
+.tienda { align-items: center; row-gap: 1.5rem; padding-block: 4.5rem; background: var(--cierre); }
+.tienda img { grid-column: 1 / 3; width: 7.5rem; height: 7.5rem; }
+.tienda p { grid-column: 3 / 8; padding-left: var(--linea); font: 600 2rem/2.5rem var(--titulo); letter-spacing: -0.025em; text-wrap: balance; }
+.tienda a { grid-column: 3 / -1; justify-self: start; margin-left: var(--linea); font-weight: 600; }
+
+.pie { display: flex; flex-wrap: wrap; column-gap: 2rem; padding: 1.5rem var(--margen) 3rem; }
+.pie a { padding-block: 0.75rem; color: #b5cfc6; }
+
+@media (max-width: 64rem) {
+  :root { --columnas: 4; }
+  .presentacion h1, .presentacion > div { grid-column: 1 / -1; }
+  .descripcion { margin-top: 1.5rem; }
+  .lomo { height: 25.5rem; }
+  .lomo:nth-last-child(n + 4) { display: none; }
+  .lomo:nth-last-child(2) { grid-column: span 1; }
+  .lomo:nth-last-child(2) .titulo { writing-mode: vertical-rl; text-orientation: sideways; rotate: 180deg; height: 100%; font-size: 1.625rem; line-height: 2rem; }
+  .estante .lomo:last-child { grid-column: span 2; }
+  .estante[data-lomos="2"] .lomo:last-child { grid-column: span 3; }
+  .indice .datos, article .datos, .lomos, .tienda img { grid-column: 1; }
+  .indice li > div, .texto, article .seguir, .cubierta h1, .tienda p, .tienda a { grid-column: 2 / -1; }
+}
+
+/* En el móvil quedan el libro abierto y dos lomos, como en el icono. */
+@media (max-width: 40rem) {
+  .presentacion { padding-block: 1.5rem 2.25rem; }
+  .estante, .cubierta { grid-template-columns: 0.75rem 1.125rem minmax(0, 1fr); column-gap: 0.5rem; }
+  .estante::before, .estante::after { content: ""; background: var(--faro); }
+  .lomo { height: auto; min-height: 21rem; }
+  .lomo:not(:last-child), .estante i { display: none; }
+  .estante .lomo:last-child { order: 1; grid-column: 3; }
+  .estante[data-lomos="2"] .lomo:last-child { grid-column: 3; }
+  .lomo:last-child .titulo { font-size: 2.375rem; }
+  .indice { padding-block: 3rem; }
+  .indice .datos, .indice li > div, article .datos, .texto, article .seguir, .tienda img, .tienda p, .tienda a { grid-column: 1 / -1; margin-left: 0; padding-left: 0; }
+  .indice li > div { margin-top: 0.75rem; }
+  .cubierta { padding-top: 1.5rem; }
+  .lomos { grid-column: 1 / 3; gap: 0.375rem; }
+  .coleccion .lomos { margin-right: -0.125rem; }
+  .cubierta h1 { grid-column: 3; min-height: 15rem; padding: 1.25rem; font-size: 2.375rem; }
+  article > .rejilla { padding-block: 1.5rem 4.5rem; }
+  .texto { margin-top: 2.25rem; font-size: 1.1875rem; line-height: 1.875rem; }
+  .tienda { padding-block: 3rem; }
+  .tienda img { width: 4.5rem; height: 4.5rem; }
+  .tienda p { font-size: 1.625rem; line-height: 2.25rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lomo { transition: none; }
+}
+@media (forced-colors: active) {
+  .lomo, .cubierta h1 { border: 1px solid CanvasText; }
+}

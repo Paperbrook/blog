@@ -1,0 +1,18 @@
+{#- Lo que cada tipo de pieza añade al texto. Lo usan la página y el feed: necesita «pieza», «idioma» y «t». -#}
+{%- if pieza.tipo == "coleccion" -%}
+<table>
+  <thead><tr><th scope="col">{{ t.fuente }}</th><th scope="col">{{ t.motivo }}</th></tr></thead>
+  <tbody>
+    {%- for f in pieza.fuentes %}
+    <tr>
+      <th scope="row"><a href="{{ f.web }}">{{ f.nombre }}</a><br><small>{{ f.idioma | nombreIdioma(idioma) }} · <a href="{{ f.feed }}">feed</a></small></th>
+      <td>{{ f.motivo }}</td>
+    </tr>
+    {%- endfor %}
+  </tbody>
+</table>
+<p><small>{{ t.comprobadas }} <time datetime="{{ pieza.comprobadas | fechaIso }}">{{ pieza.comprobadas | fecha(idioma) }}</time>.</small></p>
+<p><a href="/colecciones/{{ pieza.tema }}.opml" download>{{ t.descargar }}</a></p>
+{%- elif pieza.tipo == "destacado" -%}
+<p><a href="{{ pieza.blog.web }}">{{ t.visitar }} {{ pieza.blog.nombre }}</a> ({{ pieza.blog.idioma | nombreIdioma(idioma) }})</p>
+{%- endif -%}

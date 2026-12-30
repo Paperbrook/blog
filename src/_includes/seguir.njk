@@ -1,0 +1,8 @@
+{#- Botón de suscripción. «feed:» lo atienden Paperbrook y otros lectores; quien no tenga ninguno ve la dirección. -#}
+<div class="seguir">
+  <div class="botones">
+    <a class="boton boton-seguir" href="feed:{{ t.feed | absoluta }}"><img src="/icono.svg" width="24" height="24" alt="">{{ t.seguir }}</a>
+    <a class="boton boton-borde" href="#tienda">{{ t.sinPaperbrook }}</a>
+  </div>
+  <p>{{ t.direccionFeed }} <a href="{{ t.feed }}">{{ t.feed | absoluta | replace("https://", "") }}</a></p>
+</div>

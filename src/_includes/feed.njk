@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+{%- set t = textos[idioma] -%}
+{%- set piezas = collections["piezas_" + idioma] %}
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="{{ idioma }}">
+  <title>{{ t.titulo }}</title>
+  <subtitle>{{ t.descripcion }}</subtitle>
+  <link href="{{ t.feed | absoluta }}" rel="self" type="application/atom+xml"/>
+  <link href="{{ t.inicio | absoluta }}" rel="alternate" type="text/html"/>
+  <id>{{ t.inicio | absoluta }}</id>
+  <updated>{{ piezas | ultimoCambio | dateToRfc3339 }}</updated>
+  <icon>{{ "/icono.svg" | absoluta }}</icon>
+  <author><name>{{ sitio.autor }}</name></author>
+  {%- for post in piezas %}
+  {%- set pieza = post.data %}
+  {%- set extras %}{% include "extras.njk" %}{% endset %}
+  <entry>
+    <title>{{ post.data.title }}</title>
+    <link href="{{ post.url | absoluta }}" rel="alternate" type="text/html"/>
+    <id>{{ post.url | absoluta }}</id>
+    <published>{{ post.date | dateToRfc3339 }}</published>
+    <updated>{{ (post.data.actualizada or post.date) | dateToRfc3339 }}</updated>
+    <summary>{{ post.data.resumen }}</summary>
+    <content type="html">{{ (post.content + extras) | renderTransforms(post.data.page, sitio.base) }}</content>
+  </entry>
+  {%- endfor %}
+</feed>

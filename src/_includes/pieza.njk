@@ -1,0 +1,36 @@
+{% extends "base.njk" %}
+{% block contenido %}
+    <article class="{{ tipo }}">
+      <header class="franja">
+        <div class="rejilla cubierta">
+          {#- Los dos lomos del icono o, en una colección, uno por cada fuente. #}
+          <div class="lomos" aria-hidden="true">
+            {%- if tipo == "coleccion" %}{% for f in fuentes %}<i></i>{% endfor %}{% else %}<i></i><i></i>{% endif -%}
+          </div>
+          <h1>{{ title }}</h1>
+        </div>
+      </header>
+      <div class="rejilla">
+        <div class="datos">
+          <p><span class="tipo">{{ t.tipos[tipo] }}</span><time datetime="{{ date | fechaIso }}">{{ date | fecha(idioma) }}</time></p>
+          {%- if actualizada %}
+          <p>{{ t.actualizada }} <time datetime="{{ actualizada | fechaIso }}">{{ actualizada | fecha(idioma) }}</time></p>
+          {%- endif %}
+          {%- if otra %}
+          <p><a href="{{ otra.url }}" lang="{{ otroIdioma }}" hreflang="{{ otroIdioma }}">{{ t.leerTraduccion }}</a></p>
+          {%- endif %}
+        </div>
+        <div class="texto">
+          {%- if prueba %}
+          <p class="aviso">{{ t.prueba }}</p>
+          {%- endif %}
+          {{ content | safe }}
+          {%- set pieza = { tipo: tipo, tema: tema, fuentes: fuentes, comprobadas: comprobadas, blog: blog } %}
+          {% include "extras.njk" %}
+        </div>
+        {%- if anunciarFeed %}
+        {% include "seguir.njk" %}
+        {%- endif %}
+      </div>
+    </article>
+{% endblock %}

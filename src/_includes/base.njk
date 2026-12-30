@@ -1,0 +1,59 @@
+{%- set t = textos[idioma] -%}
+{%- set piezasIdioma = collections["piezas_" + idioma] -%}
+{#- El feed en inglés no se anuncia hasta que haya una segunda pieza en ese idioma. -#}
+{%- set anunciarFeed = idioma == "es" or piezasIdioma.length > 1 -%}
+{%- if codigo %}{% set otra = collections.todas | traduccion(codigo, idioma) %}{% endif -%}
+{%- set otroIdioma = "en" if idioma == "es" else "es" -%}
+{%- set otraUrl = (otra.url if otra else null) if codigo else textos[otroIdioma].inicio -%}
+{%- set tituloPagina = title if codigo else t.titulo -%}
+{%- set descripcionPagina = resumen if codigo else t.descripcion -%}
+<!doctype html>
+<html lang="{{ idioma }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; font-src 'self'; {% if sitio.servidorLocal %}connect-src 'self'; {% endif %}base-uri 'none'; form-action 'none'">
+  <title>{{ tituloPagina }}{% if codigo %} | {{ t.titulo }}{% endif %}</title>
+  <meta name="description" content="{{ descripcionPagina }}">
+  <link rel="canonical" href="{{ page.url | absoluta }}">
+  {%- if otraUrl %}
+  <link rel="alternate" hreflang="{{ idioma }}" href="{{ page.url | absoluta }}">
+  <link rel="alternate" hreflang="{{ otroIdioma }}" href="{{ otraUrl | absoluta }}">
+  {%- endif %}
+  <meta property="og:type" content="{{ 'article' if codigo else 'website' }}">
+  <meta property="og:locale" content="{{ 'es_ES' if idioma == 'es' else 'en_US' }}">
+  <meta property="og:title" content="{{ tituloPagina }}">
+  <meta property="og:description" content="{{ descripcionPagina }}">
+  <meta property="og:url" content="{{ page.url | absoluta }}">
+  <link rel="icon" href="/icono.svg" type="image/svg+xml">
+  <link rel="preload" href="/literata.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/estilo.css">
+  {%- if anunciarFeed %}
+  <link rel="alternate" type="application/atom+xml" title="{{ t.titulo }}" href="{{ t.feed }}">
+  {%- endif %}
+  <script src="/tienda.js" defer></script>
+</head>
+<body>
+  <header class="barra">
+    <a class="marca" href="{{ t.inicio }}"><img src="/icono.svg" width="24" height="24" alt="">{{ t.titulo }}</a>
+    {%- if not codigo %}
+    <a href="{{ otraUrl }}" lang="{{ otroIdioma }}" hreflang="{{ otroIdioma }}">{{ t.otroIdioma }}</a>
+    {%- endif %}
+  </header>
+  <main>
+    {% block contenido %}{% endblock %}
+    <aside class="tienda rejilla" id="tienda">
+      <img src="/icono.svg" width="123" height="123" alt="">
+      <p>{{ t.tienda }}</p>
+      <a data-tienda href="{{ sitio.tienda }}?cid=blog-{{ codigo or 'portada' }}{{ '-en' if idioma == 'en' }}">{{ t.tiendaEnlace }}</a>
+    </aside>
+  </main>
+  <footer class="pie">
+    {%- if anunciarFeed %}
+    <a href="{{ t.feed }}">{{ t.suscribirse }}</a>
+    {%- endif %}
+    <a href="{{ t.portadaUrl }}">{{ t.portada }}</a>
+    <a href="{{ t.privacidadUrl }}">{{ t.privacidad }}</a>
+  </footer>
+</body>
+</html>

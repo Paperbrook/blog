@@ -1,0 +1,49 @@
+{% extends "base.njk" %}
+{% block contenido %}
+    <div class="franja">
+      <div class="rejilla presentacion">
+        <h1>{{ t.titulo }}</h1>
+        <div>
+          <p class="descripcion">{{ t.descripcion }}</p>
+          {%- if anunciarFeed %}
+          {% include "seguir.njk" %}
+          {%- endif %}
+        </div>
+      </div>
+      {%- set ultimas = piezasIdioma | estante %}
+      {%- if ultimas.length %}
+      <div class="rejilla estante" data-lomos="{{ ultimas.length }}">
+        {%- if ultimas.length == 1 %}
+        {#- Con una sola pieza, los otros dos lomos son los del icono. #}
+        <i class="{{ ultimas[0].data.tipo }}"></i><i class="{{ ultimas[0].data.tipo }}"></i>
+        {%- endif %}
+        {%- for pieza in ultimas %}
+        <a class="lomo {{ pieza.data.tipo }}" href="{{ pieza.url }}">
+          <span class="titulo">{{ pieza.data.title }}</span>
+          {%- if loop.last %}
+          <span class="resumen">{{ pieza.data.resumen }}</span>
+          {%- endif %}
+        </a>
+        {%- endfor %}
+      </div>
+      {%- endif %}
+    </div>
+    <section class="indice">
+      <h2>{{ t.todas }}</h2>
+      {%- if piezasIdioma.length %}
+      <ol>
+        {%- for pieza in piezasIdioma %}
+        <li class="rejilla {{ pieza.data.tipo }}">
+          <p class="datos"><span class="tipo">{{ t.tipos[pieza.data.tipo] }}</span><time datetime="{{ pieza.date | fechaIso }}">{{ pieza.date | fecha(idioma) }}</time></p>
+          <div>
+            <h3><a href="{{ pieza.url }}">{{ pieza.data.title }}</a></h3>
+            <p>{{ pieza.data.resumen }}</p>
+          </div>
+        </li>
+        {%- endfor %}
+      </ol>
+      {%- else %}
+      <p>{{ t.vacia }}</p>
+      {%- endif %}
+    </section>
+{% endblock %}
